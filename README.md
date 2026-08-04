@@ -95,16 +95,30 @@ Curating docs by hand catches real problems (stale claims, orphaned files, undoc
 
 There's nothing to build or publish — copy this folder to one of two places, depending on whether you want it available everywhere or scoped to one project. Claude Code picks either up automatically: no restart, no registration step.
 
+**First, get the folder onto disk.** Either:
+
+```bash
+git clone git@github.com:brianarizaga/okf-migrate.git
+```
+
+or use GitHub's "Code → Download ZIP" and unzip it. **If you used Download ZIP**, the extracted
+folder is named `okf-migrate-main` (repo name + branch), not `okf-migrate` — the commands below
+target the destination folder explicitly, so the source folder's name doesn't matter, but don't
+skip renaming or aiming the copy: Claude Code discovers skills by the destination folder's name,
+and a copy that lands as `~/.claude/skills/okf-migrate-main/` won't respond to `/okf-migrate`.
+
 **Global — available in every project:**
 
 ```bash
-cp -r okf-migrate ~/.claude/skills/
+cp -r okf-migrate-main ~/.claude/skills/okf-migrate   # Download ZIP
+cp -r okf-migrate ~/.claude/skills/                   # git clone
 ```
 
 **Per-project — available only in this repo, and shareable with collaborators if committed:**
 
 ```bash
-cp -r okf-migrate /path/to/your-project/.claude/skills/
+cp -r okf-migrate-main /path/to/your-project/.claude/skills/okf-migrate   # Download ZIP
+cp -r okf-migrate /path/to/your-project/.claude/skills/                   # git clone
 ```
 
 Use the per-project install if you want the skill version-controlled alongside the project it curates (so a teammate who clones the repo gets it too), or if different projects on your machine need different versions of it. Use the global install otherwise — it's the simpler default, and most projects don't need their own pinned copy.
