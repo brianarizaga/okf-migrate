@@ -60,6 +60,13 @@ purpose-built, one planted problem per mechanical check, entirely for
 `run_fixture_tests.py`'s own use — it isn't part of the README's "try it
 first" walkthrough the way the three realistic fixtures are.
 
+`examples/init-fixture-node/`, `-python/`, `-mixed/`, and `-none/` are the
+same kind of purpose-built, test-only fixture, for `scripts/init_git.py`
+specifically — none of the four is meant to already be a git repo (that's the
+whole scenario being tested), so `run_fixture_tests.py` copies each into a
+fresh, non-git temp directory before running `init_git.py` against it, rather
+than reusing the `temp_git_repo()` helper the other tests use.
+
 The three small fixtures (`uc1-corpus/`, `uc2-codebase/`, `uc3-bundle/`) are
 mode-detection examples only — they're not read by `run_fixture_tests.py`,
 so they're lower-stakes to adjust if a detection edge case needs a new

@@ -152,10 +152,10 @@ with no arguments, pointed at whatever project you're in — it detects UC1/UC2/
    cd /tmp/try-uc1
    ```
 
-2. **For anything involving `log_check.py` or `clean_tree.py`** (the mechanical checks that read git history — this includes UC3's `uc3-maintenance/` drift scenario), `git init` and commit the copy first, since those checks skip cleanly rather than erroring on a non-repo target and won't have anything to catch otherwise:
+2. **For anything involving `log_check.py` or `clean_tree.py`** (the mechanical checks that read git history — this includes UC3's `uc3-maintenance/` drift scenario), run `init_git.py` on the copy first, since those checks skip cleanly rather than erroring on a non-repo target and won't have anything to catch otherwise. It seeds a `.gitignore` for any vendored dependency directory it finds (`node_modules/`, `__pycache__/`, and similar) before making the baseline commit, so nothing like that ends up staged by accident:
 
    ```bash
-   git init -q && git add -A && git commit -q -m "baseline"
+   python3 /path/to/okf-migrate/scripts/init_git.py .
    ```
 
 3. **Start a Claude Code session in that directory and invoke the skill:**
@@ -179,7 +179,7 @@ with no arguments, pointed at whatever project you're in — it detects UC1/UC2/
 ## Structure
 
 - `SKILL.md` — the skill definition: mode detection, the mechanical checks, safety gates, and the three workflows.
-- `scripts/` — the seven mechanical checks (inventory, validate, sync-check, staleness, log-check, full-check, scan), the four safety gates (clean-tree, live-target gate, scale flag, protocol stamp), and the CLAUDE.md updater — all standalone Python, runnable directly against any target path.
+- `scripts/` — the seven mechanical checks (inventory, validate, sync-check, staleness, log-check, full-check, scan), the four safety gates (clean-tree, live-target gate, scale flag, protocol stamp), `init_git.py` (seeds a non-repo target with a vendored-dependency-aware `.gitignore` and a baseline commit, so `clean_tree.py` has something to check), and the CLAUDE.md updater — all standalone Python, runnable directly against any target path.
 - `agents/eval-grader.md` — the fresh-context grading instructions the eval gate hands scoring off to.
 - `examples/` — fixture directories for trying the skill safely and as regression tests for each workflow.
 - `run_fixture_tests.py` / `CONTRIBUTING.md` — maintainer-only: the regression test runner for `scripts/`, and how to run it. Not needed to use the skill.

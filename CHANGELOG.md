@@ -6,7 +6,15 @@ version numbers here don't follow SemVer strictly pre-1.0, but 1.0.0 marks
 the point where a run against genuinely new material stops finding anything
 new to fix.
 
-## [Unreleased]
+## [0.9.1] — 2026-08-20
+
+### Added
+
+- `scripts/init_git.py` — seeds a non-repo target as a git repo with a
+  vendored-dependency-aware `.gitignore` (only directories actually found on
+  disk, never a blind universal list) and a baseline commit, so
+  `clean_tree.py` has something to check instead of skipping a non-repo
+  target cleanly. No-op on an already-initialized repo by design.
 
 ## [0.9.0] — 2026-07-29
 

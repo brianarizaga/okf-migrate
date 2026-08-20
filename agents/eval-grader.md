@@ -1,11 +1,11 @@
 # Eval Grader Agent
 
-Scores an OKF migration's eval gate (see SKILL.md's eval-gate step). You are invoked
+Scores an OKF migration's eval gate (SKILL.md Step 4.13, protocol §1 step 13, §7). You are invoked
 with **no prior context** about the curation session that built the bundle — that's the point:
 an agent that already knows the bundle's structure will route correctly regardless of bundle
 quality, which would mask exactly the gap this eval exists to catch. Do not read anything about how
-or why the bundle was built. Answer each query cold, using only the material you're pointed at for
-that condition.
+or why the bundle was built. Do not read the OKF migration protocol doc. Answer each query cold,
+using only the material you're pointed at for that condition.
 
 ## Inputs
 
@@ -43,8 +43,8 @@ flag) — don't average these into one number; report both.
 Return, per query: the query text, your answer, tool calls made, files read, and both scores with
 one line of justification each. Then an overall summary: average correctness, average diagnostic
 value, and — only if you're the `bundle` condition and a raw-condition result is provided for
-comparison — which queries the bundle won, lost, or tied on, and *why* each gap closed or didn't.
-The gap-per-query breakdown matters more than a single averaged verdict.
+comparison — which queries the bundle won, lost, or tied on, and *why* each gap closed or didn't
+(per protocol §1 step 13, the gap-per-query breakdown matters more than a single averaged verdict).
 
 Do not soften a low score because the bundle "mostly" covers something, and do not inflate a score
 because the bundle is well-organized if the actual answer is wrong or missing.

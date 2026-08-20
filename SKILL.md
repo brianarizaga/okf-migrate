@@ -137,9 +137,19 @@ it's "just" the lightweight maintenance path.
 
 - **Clean-tree check** — `python3 scripts/clean_tree.py <path>`. Confirms `<path>` is inside a git
   repo and `git status` (scoped to `<path>`) is clean. Exits non-zero on either a non-repo target or
-  a dirty tree, with the specific dirty files listed. **Hard stop, no override**: if this fails, tell
-  the user to commit or stash first — don't proceed on their say-so alone. Git history is the
-  rollback mechanism this replaces "copy the project first" with.
+  a dirty tree, with the specific dirty files listed. **Hard stop, no override**: if this fails on an
+  already-tracked but dirty tree, tell the user to commit or stash first — don't proceed on their
+  say-so alone. Git history is the rollback mechanism this replaces "copy the project first" with.
+  If it fails because the target isn't a git repo yet, that's `scripts/init_git.py <path>`'s job
+  (4.11) — a companion mutator, not part of this check, that seeds a `.gitignore` for any detected
+  vendored dependency directory (`node_modules/`, `__pycache__/`, `.venv/`, and similar — never a
+  blind universal list, only names actually found on disk, and only `dist/`/`build/`/`target/` when
+  a corroborating manifest is also present; `vendor/` is deliberately never auto-ignored, since Go
+  and PHP projects routinely commit it on purpose) before making the baseline commit, so that
+  directory never gets staged into the first commit by accident. It also excludes, unconditionally,
+  any subdirectory that itself contains a `.git` — a bare `git add -A` folds a nested repo in as a
+  submodule-style gitlink (a commit pointer, not the directory's actual files) with no
+  `.gitmodules` to explain it, silently, rather than erroring.
 - **Live-target migration gate** — a conversational checkpoint, not a single script: before writing
   into a live or shared target (a project's real `docs/` folder, a repo other people already pull
   from), name the specific write (which files, which target directory), and require the user to
@@ -323,8 +333,16 @@ content.
 
 ### 4.11 Safety gate before any actual file move
 Before executing any move/archive/rename decided above, run `python3 scripts/clean_tree.py <path>`
-(Step 3). If it fails, stop and tell the user to commit or stash — don't execute file moves on top
-of uncommitted state, even if every decision above is already made.
+(Step 3). If it fails, the fix depends on *why*:
+- `is_git_repo: false` — the target isn't a git repo yet. Run
+  `python3 scripts/init_git.py <path>`, which seeds a `.gitignore` for any vendored dependency
+  directory it finds (`node_modules/`, `__pycache__/`, and similar — see Step 3) before making the
+  baseline commit, so a large, fully-reproducible directory never gets staged into the first commit
+  by accident. Then re-run `clean_tree.py` to confirm it now reports clean.
+- Already a repo, tree just dirty — stop and tell the user to commit or stash. Don't execute file
+  moves on top of uncommitted state, even if every decision above is already made, and don't run
+  `init_git.py` here — it's a no-op on an already-initialized repo by design (retrofitting a
+  `.gitignore` onto an existing repo's history is a different, higher-stakes operation).
 
 ### 4.12 Build the bundle
 Build the `index.md`/`log.md` skeleton first and validate it's well-formed and empty
